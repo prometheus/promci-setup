@@ -91,10 +91,17 @@ runs:
         key: ${{ runner.os }}-npm-${{ hashFiles('web/ui/package-lock.json') }}
         restore-keys: |
           ${{ runner.os }}-npm-
+    # Writing GOMEMLIMIT to GITHUB_ENV is intentional so downstream steps
+    # inherit it. Output is strictly numeric (%.0fKiB), preventing injection.
     - name: Set GOMEMLIMIT
       shell: bash
-      run: |
-        ratio=${{ inputs.memlimit_ratio }}
+      env:
+        ratio: ${{ inputs.memlimit_ratio }}
+      run: | # zizmor: ignore[github-env]
+        if [[ ! "${ratio}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+          echo "Invalid memlimit_ratio: ${ratio}" >&2
+          exit 1
+        fi
         cgroup=$(awk -F':' '{print $3}' /proc/self/cgroup)
         cgroup_mem_limit=$(< "/sys/fs/cgroup/${cgroup}/memory.max")
         if [[ "${cgroup_mem_limit}" != "max" ]] ; then

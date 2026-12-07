@@ -71,6 +71,7 @@ runs:
       id: go-cache-paths
       shell: bash
       if: ${{ inputs.enable_go == 'true' }}
+      working-directory: ${{ runner.temp }}
       run: |
         echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
         echo "mod=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
